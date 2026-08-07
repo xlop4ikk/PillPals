@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#3B9AE1" />
+  <meta name="description" content="Пилюлькин День — дружелюбный помощник для напоминаний о приёме лекарств." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Пилюлькин День" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icons/PillPalls_icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/PillPalls_icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+  <title>Пилюлькин День 💊</title>
+</head>
+<body>
+  <!-- ===== Декоративные плавающие пузырьки ===== -->
+  <div class="bubbles" aria-hidden="true">
+    <span class="bubble b1">💊</span>
+    <span class="bubble b2">✨</span>
+    <span class="bubble b3">💊</span>
+    <span class="bubble b4">💫</span>
+    <span class="bubble b5">⭐</span>
+  </div>
+
+  <!-- ===== Шапка ===== -->
+  <header class="app-header">
+    <div class="header-row">
+      <div class="brand">
+        <div class="mascot" aria-hidden="true">
+          <img src="icons/PillPalls_icon-192.png" alt="Пилюлькин" class="mascot-img" />
+        </div>
+        <div class="brand-text">
+          <h1>Пилюлькин День</h1>
+          <p class="tagline" id="tagline">Ты сегодня уже принял свои волшебные пилюли?</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="streak-badge" title="Дней без пропуска">🔥 <span id="streakNum">0</span></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Календарь ===== -->
+  <section class="calendar-wrap">
+    <div class="cal-header">
+      <button class="cal-nav-btn" id="calPrev">‹</button>
+      <span id="calMonth">—</span>
+      <button class="cal-nav-btn" id="calNext">›</button>
+      <button class="cal-today-btn" id="todayBtn">Сегодня</button>
+    </div>
+    <div class="calendar" id="calendar"></div>
+  </section>
+
+  <!-- ===== Сводка выбранного дня ===== -->
+  <section class="day-summary" id="daySummary">
+    <div class="summary-text" id="summaryText">—</div>
+    <div class="summary-bar"><div class="summary-fill" id="summaryFill"></div></div>
+  </section>
+
+  <!-- ===== Подсказка ===== -->
+  <section class="hint" id="hint">
+    👉 Добавь первую таблетку и нажми <b>«＋»</b> внизу.
+  </section>
+
+  <!-- ===== Список таблеток ===== -->
+  <main class="list" id="list"></main>
+
+  <!-- ===== Плавающая кнопка добавить ===== -->
+  <button class="fab" id="addBtn" aria-label="Добавить таблетку">＋</button>
+
+  <!-- ===== Модальное окно ===== -->
+  <div class="modal-backdrop" id="modalBackdrop" hidden></div>
+  <div class="modal" id="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-handle"></div>
+      <h2 id="modalTitle">Новое лекарство</h2>
+      <label>Тип лекарства
+        <div class="type-grid" id="typeGrid"></div>
+      </label>
+      <label>Название
+        <input type="text" id="nameInput" placeholder="Напр. Витамин D" maxlength="40" />
+      </label>
+      <label>Дозировка
+        <input type="text" id="doseInput" placeholder="Напр. 1 капсула" maxlength="40" />
+      </label>
+      <label>Время приёма
+        <input type="time" id="timeInput" />
+      </label>
+      <label>Период приёма
+        <div class="date-range">
+          <input type="date" id="dateStartInput" />
+          <span class="date-range-sep">—</span>
+          <input type="date" id="dateEndInput" />
+        </div>
+        <span class="date-range-hint">Оставь пустым для ежедневного приёма</span>
+      </label>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="cancelBtn">Отмена</button>
+        <button class="btn btn-primary" id="saveBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== VK Bot ===== -->
+  <section class="vk-section" id="vkSection">
+    <div class="vk-header" id="vkHeader">
+      <span class="vk-icon">📨</span>
+      <span>VK уведомления</span>
+      <span class="vk-chevron" id="vkChevron">▸</span>
+    </div>
+    <div class="vk-body" id="vkBody" hidden>
+      <div id="vkNotConnected">
+        <p>Введи токен сообщества ВК для отправки уведомлений:</p>
+        <div class="vk-input-wrap">
+          <input type="text" id="vkInput" placeholder="vk1.a.xxx..." />
+          <button class="btn btn-primary" id="vkSaveTokenBtn">Сохранить</button>
+        </div>
+        <p class="vk-hint">Токен можно создать в <a href="https://vk.com/apps?act=manage" target="_blank">Работа с API</a> → Ключи доступа</p>
+        
+        <hr class="vk-divider" />
+        
+        <p>После сохранения токена:</p>
+        <ol class="vk-steps">
+          <li>Зайди в своё сообщество ВК</li>
+          <li>Напиши боту любое сообщение (например, "привет")</li>
+          <li>Нажми кнопку ниже</li>
+        </ol>
+        <button class="btn btn-primary vk-connect-btn" id="vkLoadUsersBtn">📥 Загрузить пользователей</button>
+        <p id="vkLoadStatus" class="vk-status" style="margin-top: 8px;"></p>
+        
+        <hr class="vk-divider" />
+        
+        <button class="btn btn-ghost" id="vkTestBtn">🧪 Тестовое сообщение</button>
+      </div>
+      <div id="vkConnected" hidden>
+        <p class="vk-status ok">✓ Готово! Уведомления будут приходить</p>
+        <p class="vk-user-count" id="vkUserCount">Подключено пользователей: 0</p>
+        <button class="btn btn-ghost" id="vkTestBtn2">🧪 Тестовое сообщение</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Маленький пилюлькин внизу ===== -->
+  <div class="footer-mascot" aria-hidden="true">
+    <img src="icons/PillPalls_icon-192.png" alt="" />
+    <span class="footer-bubble">Береги здоровье! 💙</span>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

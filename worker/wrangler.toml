@@ -1,0 +1,12 @@
+name = "pillpals-push"
+main = "src/index.js"
+compatibility_date = "2024-09-01"
+
+# KV-хранилище для расписания и настроек бота
+[[kv_namespaces]]
+binding = "PILLS"
+id = "56122daf6cf7431db834cf7e17ec566b"
+
+# Cron: проверяем напоминания каждые 2 минуты
+[triggers]
+crons = ["*/2 * * * *"]
