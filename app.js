@@ -6,9 +6,6 @@
   const STREAK_KEY = "pillpals.streak.v1";
   const LAST_TAKEN_ALL_KEY = "pillpals.lastAllTaken.v1";
 
-  const VK_API = "https://pillpals-push.xatabeach42.workers.dev";
-  const VK_TOKEN_KEY = "pillpals.vkToken.v1";
-
   const TAGLINES = [
     "Ты сегодня уже принял свои волшебные пилюли?",
     "Пора подкрепиться витаминками! 🦸‍♂️",
@@ -64,22 +61,6 @@
   const dateEndInput = $("dateEndInput");
   const calPrev = $("calPrev");
   const calNext = $("calNext");
-  const vkSection = $("vkSection");
-  const vkBody = $("vkBody");
-  const vkHeader = $("vkHeader");
-  const vkChevron = $("vkChevron");
-  const vkInput = $("vkInput");
-  const vkSaveTokenBtn = $("vkSaveTokenBtn");
-  const vkLoadUsersBtn = $("vkLoadUsersBtn");
-  const vkLoadStatus = $("vkLoadStatus");
-  const vkTestBtn = $("vkTestBtn");
-  const vkTestBtn2 = $("vkTestBtn2");
-  const vkNotConnected = $("vkNotConnected");
-  const vkConnected = $("vkConnected");
-  const vkUserCount = $("vkUserCount");
-
-  let vkToken = localStorage.getItem(VK_TOKEN_KEY);
-  let userCount = 0;
 
   let editingId = null;
   let selectedDate = todayStr(); // выбранная в календаре дата
@@ -431,139 +412,8 @@
     syncToServer();
   }
 
-  /* ---------- VK Bot ---------- */
-  function initVK() {
-    if (vkToken) {
-      vkInput.value = vkToken;
-      vkSaveTokenBtn.textContent = "Обновить токен";
-    }
-    
-    // Сворачивание/разворачивание
-    if (vkHeader && vkBody && vkChevron) {
-      vkHeader.addEventListener("click", () => {
-        const hidden = vkBody.hidden;
-        vkBody.hidden = !hidden;
-        vkChevron.textContent = hidden ? "▾" : "▸";
-      });
-    }
-    
-    // Кнопка сохранения токена
-    if (vkSaveTokenBtn) {
-      vkSaveTokenBtn.addEventListener("click", saveToken);
-    }
-    
-    // Кнопка загрузки пользователей
-    if (vkLoadUsersBtn) {
-      vkLoadUsersBtn.addEventListener("click", loadUsers);
-    }
-    
-    // Кнопки теста
-    if (vkTestBtn) vkTestBtn.addEventListener("click", testVK);
-    if (vkTestBtn2) vkTestBtn2.addEventListener("click", testVK);
-  }
-  
-  function showVKConnected() {
-    vkNotConnected.hidden = true;
-    vkConnected.hidden = false;
-    vkUserCount.textContent = "Подключено пользователей: " + userCount;
-  }
-  
-  function showVKNotConnected() {
-    vkNotConnected.hidden = false;
-    vkConnected.hidden = true;
-  }
-
-  async function saveToken() {
-    const token = vkInput.value.trim();
-    if (!token) { showToast("Введи токен"); return; }
-    
-    vkToken = token;
-    localStorage.setItem(VK_TOKEN_KEY, token);
-    showToast("⏳ Сохраняю токен...");
-    
-    try {
-      const resp = await fetch(VK_API + "/api/vk/set-token", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token }),
-      });
-      const data = await resp.json();
-      
-      if (data.ok) {
-        showToast("✅ Токен сохранён!");
-        vkSaveTokenBtn.textContent = "Обновить токен";
-      } else {
-        showToast("❌ " + (data.error || "Ошибка"));
-      }
-    } catch (e) {
-      showToast("❌ Ошибка: " + e.message);
-    }
-  }
-
-  async function loadUsers() {
-    if (!vkToken) { showToast("Сначала сохрани токен"); return; }
-    
-    vkLoadUsersBtn.disabled = true;
-    vkLoadStatus.textContent = "⏳ Загружаю...";
-    showToast("⏳ Загружаю пользователей из VK...");
-    
-    try {
-      const resp = await fetch(VK_API + "/api/vk/load-users", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-      });
-      const data = await resp.json();
-      
-      if (data.ok) {
-        userCount = data.count || 0;
-        showVKConnected();
-        vkLoadStatus.textContent = "✅ " + data.msg;
-        showToast("✅ Загружено " + userCount + " пользователей!");
-      } else {
-        vkLoadStatus.textContent = "❌ " + (data.error || "Ошибка");
-        showToast("❌ " + (data.error || "Ошибка загрузки"));
-      }
-    } catch (e) {
-      vkLoadStatus.textContent = "❌ Ошибка: " + e.message;
-      showToast("❌ Ошибка: " + e.message);
-    } finally {
-      vkLoadUsersBtn.disabled = false;
-    }
-  }
-
-  async function testVK() {
-    showToast("⏳ Отправляю тестовое сообщение...");
-    try {
-      const resp = await fetch(VK_API + "/api/vk/test", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-      });
-      const data = await resp.json();
-      if (data.ok) {
-        showToast("✅ Отправлено " + (data.sent || 0) + " пользователям!");
-      } else {
-        showToast("❌ " + (data.error || "Ошибка отправки"));
-      }
-    } catch (e) {
-      showToast("❌ Ошибка: " + e.message);
-    }
-  }
-
-  let syncTimer = null;
   function syncToServer() {
-    clearTimeout(syncTimer);
-    syncTimer = setTimeout(async () => {
-      if (!vkToken) return;
-      try {
-        const pills = loadData();
-        const tzOffsetMin = new Date().getTimezoneOffset();
-        await fetch(VK_API + "/api/pills/save", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ pills, tzOffsetMin }),
-        }).catch(() => {});
-      } catch (e) { /* ignore */ }
-    }, 1000);
+    // VK-уведомления временно отключены
   }
 
   /* ---------- Модальное окно ---------- */
@@ -684,12 +534,9 @@
        renderCalendar();
      });
       modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
-     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
-     
-      // VK Bot
-      initVK();
-     
-     buildTypeGrid();
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
+      
+      buildTypeGrid();
      rotateTagline();
      renderCalendar();
      render();

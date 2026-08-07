@@ -493,10 +493,14 @@ html, body {
   background: #fff;
   width: 100%;
   max-width: 480px;
+  max-height: 100dvh;
   border-radius: 24px 24px 0 0;
   padding: 28px 18px calc(20px + env(safe-area-inset-bottom));
   box-shadow: 0 -8px 30px rgba(0,0,0,0.2);
   animation: slideup 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
 }
 @keyframes slideup { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
@@ -665,96 +669,4 @@ html, body {
   .brand { flex: 1 1 100%; }
   .tagline { white-space: normal; }
   .type-grid { grid-template-columns: repeat(3, 1fr); }
-}
-
-/* ===== VK Bot ===== */
-.vk-section {
-  margin: 12px 12px;
-  background: #fff;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  overflow: hidden;
-  position: relative;
-  z-index: 1;
-}
-.vk-header {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 16px;
-  cursor: pointer;
-  user-select: none;
-  font-weight: 700;
-  color: var(--ink);
-  font-size: 0.95rem;
-  transition: background 0.15s ease;
-}
-.vk-header:hover { background: var(--blue-lighter); }
-.vk-icon { font-size: 1.2rem; }
-.vk-chevron { margin-left: auto; color: var(--muted); transition: transform 0.2s; }
-.vk-body {
-  padding: 0 16px 16px;
-}
-.vk-body p {
-  margin: 0 0 8px;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-.vk-input-wrap {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.vk-input-wrap input {
-  flex: 1;
-  padding: 10px 12px;
-  border: 2px solid var(--line);
-  border-radius: var(--radius-sm);
-  font-size: 0.85rem;
-  font-family: monospace;
-  transition: all 0.15s ease;
-}
-.vk-input-wrap input:focus {
-  outline: none;
-  border-color: var(--blue);
-  box-shadow: 0 0 0 3px rgba(59,154,225,0.1);
-}
-.vk-hint {
-  font-size: 0.78rem !important;
-  color: var(--muted) !important;
-}
-.vk-hint a {
-  color: var(--blue);
-  text-decoration: underline;
-}
-.vk-steps {
-  font-size: 0.82rem !important;
-  color: var(--muted) !important;
-  padding-left: 20px;
-  margin: 8px 0 !important;
-}
-.vk-steps li {
-  margin-bottom: 4px;
-}
-.vk-divider {
-  border: none;
-  border-top: 1px solid var(--line);
-  margin: 12px 0;
-}
-.vk-connect-btn {
-  width: 100%;
-  margin-top: 8px;
-}
-.vk-status {
-  margin: 4px 0 8px !important;
-  font-size: 0.82rem !important;
-  color: var(--muted);
-}
-.vk-status.ok { color: var(--mint-dark) !important; }
-.vk-status.err { color: #e74c3c !important; }
-.vk-user-count {
-  font-size: 0.9rem !important;
-  font-weight: 700;
-  color: var(--ink) !important;
-  margin: 8px 0 !important;
 }

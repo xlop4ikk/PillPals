@@ -1,5 +1,5 @@
 /* ===== Пилюлькин День — Service Worker ===== */
-const CACHE = "pillpals-v26";
+const CACHE = "pillpals-v27";
 const ASSETS = [
   "./",
   "./index.html",
