@@ -49,7 +49,6 @@
   const calendarEl = $("calendar");
   const calMonthEl = $("calMonth");
   const modal = $("modal");
-  const modalBackdrop = $("modalBackdrop");
   const modalTitle = $("modalTitle");
   const nameInput = $("nameInput");
   const doseInput = $("doseInput");
@@ -610,12 +609,10 @@
       selectType("tablet");
     }
     modal.hidden = false;
-    modalBackdrop.hidden = false;
     setTimeout(() => nameInput.focus(), 100);
   }
   function closeModal() { 
     modal.hidden = true; 
-    modalBackdrop.hidden = true;
     editingId = null; 
   }
   function onSave() {
@@ -686,7 +683,7 @@
        calMonthDate = new Date(calMonthDate.getFullYear(), calMonthDate.getMonth() + 1, 1);
        renderCalendar();
      });
-      modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(); });
+      modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
      document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeModal(); });
      
       // VK Bot
